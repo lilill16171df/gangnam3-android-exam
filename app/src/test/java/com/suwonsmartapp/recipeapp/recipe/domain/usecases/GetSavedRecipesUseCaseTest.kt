@@ -8,19 +8,15 @@ import com.suwonsmartapp.recipeapp.core.network.StatusCode
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeBookmarkDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeRecipeDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.repositories.BookmarkRepositoryImpl
-import com.suwonsmartapp.recipeapp.recipe.data.repositories.RecipeRepositoryImpl
 import kotlinx.coroutines.test.runTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 class GetSavedRecipesUseCaseTest {
     @Test
-    fun `북마크한 id의 레시피만 돌려준다`() = runTest {
+    fun `즐겨찾기한 레시피만 돌려준다`() = runTest {
         val useCase = GetSavedRecipesUseCase(
-            recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource()),
-            bookmarkRepository = BookmarkRepositoryImpl(
-                FakeBookmarkDataSource(initialBookmarkIds = setOf(2L, 4L)),
-            ),
+            BookmarkRepositoryImpl(FakeBookmarkDataSource(initialBookmarkIds = setOf(2L, 4L))),
         )
 
         val result = useCase() as Result.Success
@@ -29,12 +25,9 @@ class GetSavedRecipesUseCaseTest {
     }
 
     @Test
-    fun `북마크가 없으면 빈 목록이다`() = runTest {
+    fun `즐겨찾기가 없으면 빈 목록이다`() = runTest {
         val useCase = GetSavedRecipesUseCase(
-            recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource()),
-            bookmarkRepository = BookmarkRepositoryImpl(
-                FakeBookmarkDataSource(initialBookmarkIds = emptySet()),
-            ),
+            BookmarkRepositoryImpl(FakeBookmarkDataSource(initialBookmarkIds = emptySet())),
         )
 
         val result = useCase() as Result.Success
@@ -43,24 +36,22 @@ class GetSavedRecipesUseCaseTest {
     }
 
     @Test
-    fun `북마크 조회가 실패하면 에러를 돌려준다`() = runTest {
+    fun `즐겨찾기 조회가 실패하면 에러를 돌려준다`() = runTest {
         val useCase = GetSavedRecipesUseCase(
-            recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource()),
-            bookmarkRepository = BookmarkRepositoryImpl(
-                FakeBookmarkDataSource(statusCode = StatusCode.InternalServerError),
-            ),
+            BookmarkRepositoryImpl(FakeBookmarkDataSource(statusCode = StatusCode.InternalServerError)),
         )
 
         assertThat(useCase()).isEqualTo(Result.Error(NetworkError.SERVER_ERR))
     }
 
     @Test
-    fun `레시피 조회가 실패하면 에러를 돌려준다`() = runTest {
+    fun `레시피 정보 조회가 실패하면 에러를 돌려준다`() = runTest {
         val useCase = GetSavedRecipesUseCase(
-            recipeRepository = RecipeRepositoryImpl(
-                FakeRecipeDataSource(statusCode = StatusCode.NotFound),
+            BookmarkRepositoryImpl(
+                FakeBookmarkDataSource(
+                    recipeDataSource = FakeRecipeDataSource(statusCode = StatusCode.NotFound),
+                ),
             ),
-            bookmarkRepository = BookmarkRepositoryImpl(FakeBookmarkDataSource()),
         )
 
         assertThat(useCase()).isEqualTo(Result.Error(NetworkError.CLIENT_ERR))

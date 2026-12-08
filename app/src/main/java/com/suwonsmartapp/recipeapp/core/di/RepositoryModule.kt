@@ -8,8 +8,6 @@ import com.suwonsmartapp.recipeapp.profile.data.datasources.FakeUserDataSource
 import com.suwonsmartapp.recipeapp.profile.data.datasources.UserDataSource
 import com.suwonsmartapp.recipeapp.profile.data.repositories.UserRepositoryImpl
 import com.suwonsmartapp.recipeapp.profile.domain.repositories.UserRepository
-import com.suwonsmartapp.recipeapp.recipe.data.datasources.BookmarkDataSource
-import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeBookmarkDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeIngredientDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeProcedureDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeRecipeDataSource
@@ -32,8 +30,7 @@ val repositoryModule = module {
     // Fake는 생성자 기본값(statusCode, json)을 써야 해서 직접 생성
     // singleOf는 기본값을 무시하고 모든 파라미터를 get()으로 찾으려다 크래시남
     single<RecipeDataSource> { FakeRecipeDataSource() }
-    // 저장 화면 스크롤 테스트용: 레시피 1~10 전부 북마크
-    single<BookmarkDataSource> { FakeBookmarkDataSource(initialBookmarkIds = (1L..10L).toSet()) }
+    // BookmarkDataSource는 flavor마다 다름 (prod는 Room) -> 각 소스셋의 BookmarkModule.kt 참고
     single<IngredientDataSource> { FakeIngredientDataSource() }
     single<ProcedureDataSource> { FakeProcedureDataSource() }
     single<UserDataSource> { FakeUserDataSource() }

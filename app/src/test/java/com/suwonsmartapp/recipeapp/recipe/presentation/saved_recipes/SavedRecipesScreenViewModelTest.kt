@@ -9,7 +9,6 @@ import com.suwonsmartapp.recipeapp.recipe.data.datasources.FakeRecipeDataSource
 import com.suwonsmartapp.recipeapp.recipe.data.repositories.BookmarkRepositoryImpl
 import com.suwonsmartapp.recipeapp.recipe.data.repositories.RecipeRepositoryImpl
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
-import com.suwonsmartapp.recipeapp.recipe.domain.repositories.RecipeRepository
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.GetSavedRecipesUseCase
 import com.suwonsmartapp.recipeapp.recipe.domain.usecases.ToggleBookmarkUseCase
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +29,6 @@ import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SavedRecipesScreenViewModelTest {
-    private val recipeRepository = RecipeRepositoryImpl(FakeRecipeDataSource())
     private val bookmarkRepository = BookmarkRepositoryImpl(FakeBookmarkDataSource())
 
     @BeforeEach
@@ -45,19 +43,17 @@ class SavedRecipesScreenViewModelTest {
     }
 
     private fun createViewModel(
-        recipeRepository: RecipeRepository = this.recipeRepository,
         bookmarkRepository: BookmarkRepository = this.bookmarkRepository,
     ) = SavedRecipesScreenViewModel(
-        getSavedRecipesUseCase = GetSavedRecipesUseCase(recipeRepository, bookmarkRepository),
-        toggleBookmarkUseCase = ToggleBookmarkUseCase(bookmarkRepository),
+        getSavedRecipesUseCase = GetSavedRecipesUseCase(bookmarkRepository),
+        toggleBookmarkUseCase = ToggleBookmarkUseCase(bookmarkRepository, RecipeRepositoryImpl(FakeRecipeDataSource())),
     )
 
     // ViewModel을 만들고 로딩이 끝날 때까지 시간을 넘김
     private fun TestScope.loadedViewModel(
-        recipeRepository: RecipeRepository = this@SavedRecipesScreenViewModelTest.recipeRepository,
         bookmarkRepository: BookmarkRepository = this@SavedRecipesScreenViewModelTest.bookmarkRepository,
     ): SavedRecipesScreenViewModel {
-        val viewModel = createViewModel(recipeRepository, bookmarkRepository)
+        val viewModel = createViewModel(bookmarkRepository)
         advanceUntilIdle()
         return viewModel
     }
@@ -160,11 +156,13 @@ class SavedRecipesScreenViewModelTest {
     }
 
     @Test
-    fun `레시피 Repository가 실패하면 Error 상태가 된다`() = runTest {
-        val errorRepository = RecipeRepositoryImpl(
-            FakeRecipeDataSource(statusCode = StatusCode.InternalServerError)
+    fun `레시피 정보 조회가 실패하면 Error 상태가 된다`() = runTest {
+        val errorRepository = BookmarkRepositoryImpl(
+            FakeBookmarkDataSource(
+                recipeDataSource = FakeRecipeDataSource(statusCode = StatusCode.InternalServerError),
+            )
         )
-        val viewModel = loadedViewModel(recipeRepository = errorRepository)
+        val viewModel = loadedViewModel(bookmarkRepository = errorRepository)
 
         assertThat(viewModel.state.value.result).isEqualTo(SavedRecipesResult.Error("서버 문제"))
     }

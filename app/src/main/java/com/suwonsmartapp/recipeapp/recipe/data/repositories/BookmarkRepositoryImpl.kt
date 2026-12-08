@@ -4,6 +4,7 @@ import com.suwonsmartapp.recipeapp.core.network.NetworkError
 import com.suwonsmartapp.recipeapp.core.network.Result
 import com.suwonsmartapp.recipeapp.core.network.safeCall
 import com.suwonsmartapp.recipeapp.recipe.data.datasources.BookmarkDataSource
+import com.suwonsmartapp.recipeapp.recipe.data.mappers.toDto
 import com.suwonsmartapp.recipeapp.recipe.data.mappers.toModel
 import com.suwonsmartapp.recipeapp.recipe.domain.entities.Recipe
 import com.suwonsmartapp.recipeapp.recipe.domain.repositories.BookmarkRepository
@@ -28,8 +29,8 @@ class BookmarkRepositoryImpl(
         transform = { body -> body.toSet() },
     )
 
-    override suspend fun addBookmark(recipeId: Long): Result<Unit, NetworkError> = safeCall(
-        request = { dataSource.addBookmark(recipeId) },
+    override suspend fun addBookmark(recipe: Recipe): Result<Unit, NetworkError> = safeCall(
+        request = { dataSource.addBookmark(recipe.toDto()) },
         transform = {},
     )
 

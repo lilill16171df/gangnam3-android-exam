@@ -1,6 +1,7 @@
 package com.suwonsmartapp.recipeapp
 
 import android.app.Application
+import com.suwonsmartapp.recipeapp.core.di.bookmarkModule
 import com.suwonsmartapp.recipeapp.core.di.networkModule
 import com.suwonsmartapp.recipeapp.core.di.repositoryModule
 import com.suwonsmartapp.recipeapp.core.di.useCaseModule
@@ -16,7 +17,7 @@ class RecipeApplication : Application() {
         startKoin {
             androidLogger()
             androidContext(this@RecipeApplication)
-            modules(networkModule, repositoryModule, useCaseModule, viewModelModule)
+            modules(networkModule, bookmarkModule, repositoryModule, useCaseModule, viewModelModule)
         }
     }
 }

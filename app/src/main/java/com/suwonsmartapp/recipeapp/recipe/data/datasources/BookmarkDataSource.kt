@@ -1,6 +1,7 @@
 package com.suwonsmartapp.recipeapp.recipe.data.datasources
 
 import com.suwonsmartapp.recipeapp.core.network.Response
+import com.suwonsmartapp.recipeapp.recipe.data.models.RecipeDto
 import com.suwonsmartapp.recipeapp.recipe.data.models.RecipesResponseDto
 
 interface BookmarkDataSource {
@@ -13,8 +14,8 @@ interface BookmarkDataSource {
     // GET /bookmarks/ids → 북마크한 레시피 id 목록
     suspend fun getBookmarkIds(): Response<List<Long>>
 
-    // POST /bookmarks/{recipeId}
-    suspend fun addBookmark(recipeId: Long): Response<Unit>
+    // POST /bookmarks (body: 레시피)
+    suspend fun addBookmark(recipe: RecipeDto): Response<Unit>
 
     // DELETE /bookmarks/{recipeId}
     suspend fun removeBookmark(recipeId: Long): Response<Unit>

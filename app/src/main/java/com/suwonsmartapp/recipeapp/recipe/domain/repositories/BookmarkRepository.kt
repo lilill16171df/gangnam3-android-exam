@@ -13,7 +13,8 @@ interface BookmarkRepository {
     // 북마크한 레시피 id 목록
     suspend fun getBookmarkIds(): Result<Set<Long>, NetworkError>
 
-    suspend fun addBookmark(recipeId: Long): Result<Unit, NetworkError>
+    // 레시피를 통째로 저장
+    suspend fun addBookmark(recipe: Recipe): Result<Unit, NetworkError>
 
     suspend fun removeBookmark(recipeId: Long): Result<Unit, NetworkError>
 }
